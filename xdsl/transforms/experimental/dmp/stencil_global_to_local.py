@@ -642,6 +642,16 @@ class DistributeStencilPass(DmpDecompositionPass):
                         f"along sliced dimension {dim}"
                     )
 
+            for child_op in op.walk():
+                if not isinstance(child_op, stencil.IndexOp):
+                    continue
+                dim = child_op.dim.value.data
+                if dim in sliced_dims:
+                    raise PassFailedException(
+                        "distribute-stencil does not support stencil.index "
+                        f"along sliced dimension {dim}"
+                    )
+
         rewrites: list[RewritePattern] = [
             AddHaloExchangeOps(strategy),
         ]
