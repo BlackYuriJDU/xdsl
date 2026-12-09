@@ -15,7 +15,11 @@ jobs:
           ref: ${{ inputs.ref }}
       - uses: astral-sh/setup-uv@v6
       - run: uv sync
-      - name: Print the unsliced index pass output
-        run: uv run xdsl-opt tests/filecheck/transforms/distribute-stencil-index-unsliced.mlir -p "distribute-stencil{strategy=2d-grid slices=1,2}"
-      - name: Run the targeted lit tests
-        run: uv run lit -v tests/filecheck/transforms/distribute-stencil-index-invalid.mlir tests/filecheck/transforms/distribute-stencil-index-unsliced.mlir tests/filecheck/transforms/distribute-stencil-index-unsliced-3d.mlir tests/filecheck/transforms/distribute-stencil.mlir
+      - name: Typecheck
+        run: |
+          uv run xdsl-stubgen
+          uv run basedpyright --threads 4
+      - name: Run IRDL tests
+        run: uv run pytest tests/irdl -q
+      - name: Run distribute-stencil lit tests
+        run: uv run lit -v tests/filecheck/transforms/distribute-stencil*.mlir
