@@ -318,25 +318,33 @@ class LowerArithCmpi(RewritePattern):
             # slt
             case 2:
                 rewriter.replace(op, [riscv.ops.SltOp(lhs, rhs)])
-            # sle
+            # sle: !(rhs < lhs)
             case 3:
+                slt = riscv.ops.SltOp(rhs, lhs)
+                xori = riscv.ops.XoriOp(slt, 1)
+                rewriter.replace(op, [slt, xori])
+            # sgt: rhs < lhs
+            case 4:
+                rewriter.replace(op, [riscv.ops.SltOp(rhs, lhs)])
+            # sge: !(lhs < rhs)
+            case 5:
                 slt = riscv.ops.SltOp(lhs, rhs)
                 xori = riscv.ops.XoriOp(slt, 1)
                 rewriter.replace(op, [slt, xori])
             # ult
-            case 4:
-                rewriter.replace(op, [riscv.ops.SltuOp(lhs, rhs)])
-            # ule
-            case 5:
-                sltu = riscv.ops.SltuOp(lhs, rhs)
-                xori = riscv.ops.XoriOp(sltu, 1)
-                rewriter.replace(op, [sltu, xori])
-            # ugt
             case 6:
-                rewriter.replace(op, [riscv.ops.SltuOp(rhs, lhs)])
-            # uge
+                rewriter.replace(op, [riscv.ops.SltuOp(lhs, rhs)])
+            # ule: !(rhs < lhs)
             case 7:
                 sltu = riscv.ops.SltuOp(rhs, lhs)
+                xori = riscv.ops.XoriOp(sltu, 1)
+                rewriter.replace(op, [sltu, xori])
+            # ugt: rhs < lhs
+            case 8:
+                rewriter.replace(op, [riscv.ops.SltuOp(rhs, lhs)])
+            # uge: !(lhs < rhs)
+            case 9:
+                sltu = riscv.ops.SltuOp(lhs, rhs)
                 xori = riscv.ops.XoriOp(sltu, 1)
                 rewriter.replace(op, [sltu, xori])
             case _:
